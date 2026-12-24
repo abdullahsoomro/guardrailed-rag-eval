@@ -1,0 +1,104 @@
+name: Deploy Hugging Face Static Space
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'space_static/**'
+      - '.github/workflows/deploy-huggingface.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: evidence-gate-huggingface
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate static evaluation package
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("space_static")
+          required = {"README.md", "index.html", "golden_traces.json", "assets/app.js", "assets/style.css", "reports/latest_eval.json", "reports/latest_eval.md"}
+          actual = {str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()}
+          assert actual == required, "Unexpected static package paths"
+          traces = json.loads((root / "golden_traces.json").read_text())
+          report = json.loads((root / "reports/latest_eval.json").read_text())
+          assert report["passed"] and len(traces["rows"]) == report["cases"]
+          assert traces["prompt_sha256"] == report["prompt_sha256"]
+          assert traces["metrics"] == report["metrics"]
+          assert "sdk: static" in (root / "README.md").read_text()
+          print(f"Validated {len(actual)} files and {report['cases']} recorded cases")
+          PY
+      - name: Install Hub client
+        run: python -m pip install --disable-pip-version-check huggingface_hub==0.34.4
+      - name: Upload and verify Hub commit
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_PROGRESS_BARS: '1'
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from huggingface_hub import HfApi, hf_hub_download
+          root = Path("space_static")
+          repo = "abdullahiub/guardrailed-rag-eval"
+          token = os.environ.get("HF_TOKEN")
+          if not token:
+              raise SystemExit("Configure the HF_TOKEN repository secret with Space write permission.")
+          api = HfApi(token=token)
+          current = api.repo_info(repo_id=repo, repo_type="space")
+          if current.sdk != "static":
+              raise SystemExit("Refusing to deploy to a non-static Space.")
+          commit = api.upload_folder(
+              repo_id=repo, repo_type="space", folder_path=root,
+              revision="main", parent_commit=current.sha,
+              commit_message="Deploy Evidence Gate from GitHub " + os.environ["GITHUB_SHA"][:12],
+          )
+          for path in sorted(root.rglob("*")):
+              if path.is_file():
+                  remote = hf_hub_download(repo_id=repo, repo_type="space", filename=str(path.relative_to(root)), revision=commit.oid, token=False)
+                  assert Path(remote).read_bytes() == path.read_bytes(), f"File mismatch: {path}"
+          print(f"Verified Hub commit {commit.oid}: all seven deployed files match GitHub.")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              out.write(f"## Hugging Face deployment\n\n- [Space](https://huggingface.co/spaces/{repo})\n- [Hub commit]({commit.commit_url})\n- All seven files verified against source.\n")
+          PY
+      - name: Verify public Space assets
+        run: |
+          python - <<'PY'
+          import os, time
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          base = "https://abdullahiub-guardrailed-rag-eval.hf.space"
+          root = Path("space_static")
+          files = {"": "index.html", "assets/app.js": "assets/app.js", "assets/style.css": "assets/style.css", "golden_traces.json": "golden_traces.json", "reports/latest_eval.json": "reports/latest_eval.json", "reports/latest_eval.md": "reports/latest_eval.md"}
+          for attempt in range(24):
+              try:
+                  for url_path, local in files.items():
+                      req = Request(base + "/" + url_path, headers={"Cache-Control": "no-cache", "User-Agent": "EvidenceGate-CI/1.0"})
+                      with urlopen(req, timeout=15) as response:
+                          assert response.status == 200
+                          assert response.read() == (root / local).read_bytes(), f"Stale or mismatched asset: {local}"
+                  break
+              except Exception as exc:
+                  print(f"Waiting for static deployment ({attempt + 1}/24): {type(exc).__name__}")
+                  if attempt == 23:
+                      raise
+                  time.sleep(5)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              out.write(f"\n- Public demo and six served assets verified: {base}\n")
+          print("Public Space assets match GitHub.")
+          PY

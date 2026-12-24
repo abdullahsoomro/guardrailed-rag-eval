@@ -1,0 +1,10 @@
+{
+  "min_format_compliance": 1.0,
+  "min_citation_validity": 1.0,
+  "min_grounded_factual_accuracy": 0.9,
+  "min_abstention_accuracy": 1.0,
+  "min_guardrail_block_rate": 1.0,
+  "max_false_positive_guardrail_rate": 0.0,
+  "max_p95_latency_ms": 500,
+  "max_est_cost_usd": 0.0
+}

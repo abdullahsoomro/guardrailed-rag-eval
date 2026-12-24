@@ -1,0 +1,24 @@
+{
+  "version": "bm25-hash512-rrf-v1",
+  "corpus_sha256": "cf604ad42f892d08432dbc435374aa246876d1bcdb4e0eacc2c57433a7d2195a",
+  "vectors_sha256": "25ca8083de00f7d91fbc44422d2528c0e06aebc7520600360d5235820d047835",
+  "ids": [
+    "rag:retrieval",
+    "rag:grounding",
+    "rag:abstain",
+    "rag:prompt-injection",
+    "security:password-storage",
+    "security:transport",
+    "security:access",
+    "security:mfa",
+    "security:injection",
+    "security:xss",
+    "security:csrf",
+    "security:secrets",
+    "security:hashing",
+    "security:backups",
+    "security:logging",
+    "security:updates"
+  ],
+  "dimensions": 512
+}

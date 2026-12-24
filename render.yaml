@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: guardrailed-rag-eval
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: LLM_PROVIDER
+        value: mock
+      - key: PROMPT_VERSION
+        value: v1.1
+      - key: TRACE_LOG
+        value: /tmp/evidence-gate/requests.jsonl
+      - key: CORS_ORIGINS
+        value: https://www.soomro.site,https://soomro.site

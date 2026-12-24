@@ -12,4 +12,4 @@ services:
       - key: TRACE_LOG
         value: /tmp/evidence-gate/requests.jsonl
       - key: CORS_ORIGINS
-        value: https://www.soomro.site,https://soomro.site
+        value: https://www.soomro.site,https://soomro.site,https://abdullahiub-guardrailed-rag-eval.static.hf.space

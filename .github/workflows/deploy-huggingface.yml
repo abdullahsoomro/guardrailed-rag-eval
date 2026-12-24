@@ -82,9 +82,9 @@ jobs:
           import os, time
           from pathlib import Path
           from urllib.request import Request, urlopen
-          base = "https://abdullahiub-guardrailed-rag-eval.hf.space"
+          base = "https://abdullahiub-guardrailed-rag-eval.static.hf.space"
           root = Path("space_static")
-          files = {"": "index.html", "assets/app.js": "assets/app.js", "assets/style.css": "assets/style.css", "golden_traces.json": "golden_traces.json", "reports/latest_eval.json": "reports/latest_eval.json", "reports/latest_eval.md": "reports/latest_eval.md"}
+          files = {"index.html": "index.html", "assets/app.js": "assets/app.js", "assets/style.css": "assets/style.css", "golden_traces.json": "golden_traces.json", "reports/latest_eval.json": "reports/latest_eval.json", "reports/latest_eval.md": "reports/latest_eval.md"}
           for attempt in range(24):
               try:
                   for url_path, local in files.items():
@@ -99,6 +99,6 @@ jobs:
                       raise
                   time.sleep(5)
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
-              out.write(f"\n- Public demo and six served assets verified: {base}\n")
+              out.write(f"\n- Public demo and six served files verified: {base}\n")
           print("Public Space assets match GitHub.")
           PY

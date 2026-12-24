@@ -37,11 +37,11 @@ flowchart LR
 
 - **Source and Actions:** [GitHub repository](https://github.com/abdullahsoomro/guardrailed-rag-eval) · [Evaluation gate runs](https://github.com/abdullahsoomro/guardrailed-rag-eval/actions/workflows/eval-gate.yml).
 - **Docker Space:** deploy the repository root using the free CPU Docker configuration if your account supports it.
-- **Static fallback:** upload the contents of [space_static/](space_static/) to a Static Space; its cached demo is instant and works without any API. It does not perform fresh inference.
+- **Live static replay demo:** [Evidence Gate on Hugging Face Spaces](https://huggingface.co/spaces/abdullahiub/guardrailed-rag-eval) · [Automated Space deployment](https://github.com/abdullahsoomro/guardrailed-rag-eval/actions/workflows/deploy-huggingface.yml). The cached demo is instant and works without any API; it does not perform fresh inference.
 - **Render fallback:** [render.yaml](render.yaml) provides a free Docker Web Service Blueprint. Confirm free plan and available quota before deployment; free services may sleep.
 - **Portfolio:** [Vercel instructions](vercel_integration/README.md) and proxy [route.ts](vercel_integration/route.ts).
 
-See [deployment instructions](DEPLOYMENT.md) for the free-tier setup. No live endpoint is claimed until deployment is actually verified.
+See [deployment instructions](DEPLOYMENT.md) for the free-tier setup. The static replay demo has been verified in a browser; the live FastAPI backend is not deployed yet.
 
 ## Run locally
 

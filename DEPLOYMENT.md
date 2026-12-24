@@ -5,6 +5,8 @@ Use the static Space for instant curated replay and Render only if fresh queries
 
 ## 1. Hugging Face Static Space
 
+The existing [public static Space](https://huggingface.co/spaces/abdullahiub/guardrailed-rag-eval) is deployed from `space_static/` via [GitHub Actions](.github/workflows/deploy-huggingface.yml) using the repository secret `HF_TOKEN`. Manual steps below are useful for a new Space. The deployed iframe uses the exact origin `https://abdullahiub-guardrailed-rag-eval.static.hf.space`.
+
 1. Open https://huggingface.co/new-space. Choose your namespace, name `guardrailed-rag-eval`, public visibility and Static HTML SDK. Do not select paid resources.
 2. Upload the **contents** of [space_static/](space_static/) into the root of the Space (not the folder itself), preserving the assets/ and reports/ paths. The Space README has `sdk: static` and `app_file: index.html`.
 3. Open the Space App tab and select a curated example in Replay mode. The interface labels cached responses and does not invent answers for arbitrary queries.

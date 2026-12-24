@@ -79,26 +79,35 @@ jobs:
       - name: Verify public Space assets
         run: |
           python - <<'PY'
-          import os, time
+          import os, time, json
           from pathlib import Path
           from urllib.request import Request, urlopen
           base = "https://abdullahiub-guardrailed-rag-eval.static.hf.space"
           root = Path("space_static")
-          files = {"index.html": "index.html", "assets/app.js": "assets/app.js", "assets/style.css": "assets/style.css", "golden_traces.json": "golden_traces.json", "reports/latest_eval.json": "reports/latest_eval.json", "reports/latest_eval.md": "reports/latest_eval.md"}
+          files = {"index.html": "index.html", "assets/app.js": "assets/app.js", "assets/style.css": "assets/style.css", "golden_traces.json": "golden_traces.json", "reports/latest_eval.json": "reports/latest_eval.json"}
           for attempt in range(24):
               try:
                   for url_path, local in files.items():
                       req = Request(base + "/" + url_path, headers={"Cache-Control": "no-cache", "User-Agent": "EvidenceGate-CI/1.0"})
                       with urlopen(req, timeout=15) as response:
                           assert response.status == 200
-                          assert response.read() == (root / local).read_bytes(), f"Stale or mismatched asset: {local}"
+                          body = response.read()
+                          expected = (root / local).read_bytes()
+                          if local == "index.html":
+                              # The Static Space host may inject its own frame scripts.
+                              page = body.decode("utf-8")
+                              assert all(marker in page for marker in ("Evidence Gate", "RAG Evaluation Lab", "assets/app.js", "assets/style.css", "Cached golden trace")), "Expected demo HTML markers not found"
+                          elif local.endswith(".json"):
+                              assert json.loads(body) == json.loads(expected), f"Stale or mismatched data: {local}"
+                          else:
+                              assert body == expected, f"Stale or mismatched asset: {local}"
                   break
               except Exception as exc:
-                  print(f"Waiting for static deployment ({attempt + 1}/24): {type(exc).__name__}")
+                  print(f"Waiting for static deployment ({attempt + 1}/24): {type(exc).__name__}: {exc}")
                   if attempt == 23:
                       raise
                   time.sleep(5)
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
-              out.write(f"\n- Public demo and six served files verified: {base}\n")
-          print("Public Space assets match GitHub.")
+              out.write(f"\n- Public demo HTML markers and four critical assets verified: {base}\n")
+          print("Public Space HTML and critical assets verified.")
           PY

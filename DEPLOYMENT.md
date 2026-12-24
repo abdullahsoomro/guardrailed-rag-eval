@@ -14,7 +14,9 @@ The existing [public static Space](https://huggingface.co/spaces/abdullahiub/gua
 
 Static Spaces are free; creation of new compute-backed Docker or Gradio Spaces may require a paid subscription even when CPU Basic hardware has no hourly charge. Do not subscribe for this demo. See https://huggingface.co/docs/hub/spaces-overview.
 
-## 2. Render free live API (optional)
+## 2. Render free live API
+
+The deployed free web service is [Evidence Gate](https://guardrailed-rag-eval.onrender.com/). The following steps are for a new deployment.
 
 1. Sign into https://dashboard.render.com/ and authorize GitHub access to this repository.
 2. Select New > Blueprint and select this repository and main. The [render.yaml](render.yaml) at the root defines one Docker web service, plan free.
@@ -30,10 +32,10 @@ curl -fsS "$BASE/health"
 curl -fsS -X POST "$BASE/query" -H 'Content-Type: application/json' -d '{"question":"How do parameterized queries prevent SQL injection?"}'
 ```
 
-Open the service root for the interactive UI or /docs for the OpenAPI UI. In the static Space, enter the same live API base URL (no /query) and switch to Live. A sleeping backend may time out; curated questions fall back to explicitly labeled replay. Free Render web services spin down after inactivity; review the current usage limits before creating anything: https://render.com/docs/free.
+Open the service root for the interactive UI or /docs for the OpenAPI UI. In the static Space, the verified public Render base URL is prefilled; switch to Live to query it. A sleeping backend may time out; curated questions fall back to explicitly labeled replay. Free Render web services spin down after inactivity; review the current usage limits before creating anything: https://render.com/docs/free.
 
 ## 3. Next.js / Vercel portfolio
 
-Follow [vercel_integration/README.md](vercel_integration/README.md). Copy route.ts and golden_traces.json to app/api/rag/. Set RAG_API_URL to the actual backend HTTPS base URL; leave RAG_API_KEY unset for this public demo. Leave RAG_API_URL unset for replay-only operation. Redeploy your portfolio and test POST /api/rag. Alternatively link directly to the Space page and [evaluation report](reports/latest_eval.md) without any integration or environment variables.
+Follow [vercel_integration/README.md](vercel_integration/README.md). Copy route.ts and golden_traces.json to app/api/rag/. Set RAG_API_URL to https://guardrailed-rag-eval.onrender.com; leave RAG_API_KEY unset for this public demo. Leave RAG_API_URL unset for replay-only operation. Redeploy your portfolio and test POST /api/rag. Alternatively link directly to the Space page and [evaluation report](reports/latest_eval.md) without any integration or environment variables.
 
 Do not expose secrets to browsers. No paid inference is necessary. Free-tier quotas, availability, sleep behavior, and account eligibility are hosting constraints, not a production uptime guarantee.

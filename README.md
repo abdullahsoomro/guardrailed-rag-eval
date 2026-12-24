@@ -37,11 +37,11 @@ flowchart LR
 
 - **Source and Actions:** [GitHub repository](https://github.com/abdullahsoomro/guardrailed-rag-eval) · [Evaluation gate runs](https://github.com/abdullahsoomro/guardrailed-rag-eval/actions/workflows/eval-gate.yml).
 - **Docker Space:** deploy the repository root using the free CPU Docker configuration if your account supports it.
-- **Live static replay demo:** [Evidence Gate on Hugging Face Spaces](https://huggingface.co/spaces/abdullahiub/guardrailed-rag-eval) · [Automated Space deployment](https://github.com/abdullahsoomro/guardrailed-rag-eval/actions/workflows/deploy-huggingface.yml). The cached demo is instant and works without any API; it does not perform fresh inference.
-- **Render fallback:** [render.yaml](render.yaml) provides a free Docker Web Service Blueprint. Confirm free plan and available quota before deployment; free services may sleep.
+- **Hugging Face UI (replay or fresh queries):** [Evidence Gate on Hugging Face Spaces](https://huggingface.co/spaces/abdullahiub/guardrailed-rag-eval) · [Automated Space deployment](https://github.com/abdullahsoomro/guardrailed-rag-eval/actions/workflows/deploy-huggingface.yml). Cached replay opens instantly without API calls; select Live backend to query the preconfigured Render service.
+- **Live FastAPI on Render:** [interactive demo](https://guardrailed-rag-eval.onrender.com/) · [health](https://guardrailed-rag-eval.onrender.com/health) · [OpenAPI](https://guardrailed-rag-eval.onrender.com/docs). [render.yaml](render.yaml) provides a reproducible free Docker configuration; free services may sleep.
 - **Portfolio:** [Vercel instructions](vercel_integration/README.md) and proxy [route.ts](vercel_integration/route.ts).
 
-See [deployment instructions](DEPLOYMENT.md) for the free-tier setup. The static replay demo has been verified in a browser; the live FastAPI backend is not deployed yet.
+See [deployment instructions](DEPLOYMENT.md) for the free-tier setup. Both replay and fresh queries have been verified in a browser, including cross-origin requests from the Static Space to Render.
 
 ## Run locally
 
